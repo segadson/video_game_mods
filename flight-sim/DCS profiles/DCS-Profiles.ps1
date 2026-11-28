@@ -23,6 +23,9 @@ HOW TO RUN (DCS and IL-2 must be closed)
   - Only one job:      -Collect   or   -Import   or   -IL2
   - Custom DCS paths:  -DcsInstall "D:\DCS World"  -SavedGames "D:\Saved Games\DCS"
   - Custom IL-2 path:  -Il2Install "D:\IL-2 Sturmovik Great Battles"
+  - The MRP pedals plug into the AB6, so DCS can list two "MOZA AB6 FFB Base"
+    devices (stick and pedals). The script picks the one with buttons; to force it:
+                       -Ab6Guid 356EC760-E4FC-11f1-8001-444553540000
   - If the script can't tell which IL-2 device is which:
                        -Il2StickId 3  -Il2ThrottleId 1   (numbers from devices.txt)
 
@@ -42,6 +45,7 @@ param(
     [string]$Il2Install,
     [int]$Il2StickId = -1,
     [int]$Il2ThrottleId = -1,
+    [string]$Ab6Guid,
     [string]$ProfilesFolder = $PSScriptRoot
 )
 $ErrorActionPreference = 'Stop'
@@ -142,9 +146,9 @@ if ($Import) { & {   # script block, so "return" below only ends this job
         $inputRoot = Join-Path $sg 'Config\Input'
         Write-Host "Target: $inputRoot"
         # Device file names DCS has created anywhere (any aircraft), e.g. "MOZA AB6 Base {GUID}.diff.lua"
-        $known = Get-ChildItem $inputRoot -Recurse -Filter '*.diff.lua' -ErrorAction SilentlyContinue |
-                 Where-Object { $_.Directory.Name -eq 'joystick' -and $_.Name -match '\{[0-9A-Fa-f-]+\}\.diff\.lua$' } |
-                 Select-Object -ExpandProperty Name -Unique
+        $knownFiles = @(Get-ChildItem $inputRoot -Recurse -Filter '*.diff.lua' -ErrorAction SilentlyContinue |
+                 Where-Object { $_.Directory.Name -eq 'joystick' -and $_.Name -match '\{[0-9A-Fa-f-]+\}\.diff\.lua$' })
+        $known = $knownFiles | Select-Object -ExpandProperty Name -Unique
 
         # Source layout: <ProfilesFolder>\<aircraft folder as DCS names it>\*.diff.lua
         Get-ChildItem $ProfilesFolder -Directory | ForEach-Object {
@@ -158,7 +162,25 @@ if ($Import) { & {   # script block, so "return" below only ends this job
                     Write-Warning "  No $($rule.Pattern) device file in $inputRoot yet. Bind one $($rule.Pattern) button in DCS, press OK, quit DCS, then run this again."
                     return
                 }
-                if ($match.Count -gt 1) {
+                if ($match.Count -gt 1 -and $rule.Pattern -eq 'AB6') {
+                    # Stick and MRP pedals both show up as "MOZA AB6 FFB Base". Use -Ab6Guid if given,
+                    # else the device whose DCS files bind buttons (the pedals have only axes).
+                    if ($Ab6Guid) {
+                        $g = $Ab6Guid.Trim('{}')
+                        $match = @($match | Where-Object { $_ -like "*{$g}*" })
+                    } else {
+                        $withButtons = @($match | Where-Object {
+                            $n = $_
+                            @($knownFiles | Where-Object { $_.Name -eq $n -and (Select-String -LiteralPath $_.FullName -Pattern 'JOY_BTN' -Quiet) }).Count -gt 0 })
+                        if ($withButtons.Count -eq 1) { $match = $withButtons }
+                    }
+                    if ($match.Count -ne 1) {
+                        Write-Warning "  Can't tell which AB6 device is the stick (stick and pedals both show as AB6). Run again with -Ab6Guid <GUID of the stick> (see Config\Input\*\joystick). Skipped $aircraft\$($src.Name)."
+                        return
+                    }
+                    Write-Host "  AB6 stick device: $($match[0])"
+                }
+                elseif ($match.Count -gt 1) {
                     Write-Warning "  More than one $($rule.Pattern) device name found: $($match -join ', '). Using the first. Delete stale ones if this is wrong."
                 }
                 $destDir = Join-Path $inputRoot "$aircraft\joystick"

@@ -455,9 +455,9 @@ Pictures: `IL-2 key maps/` (MTQ and AB6 PNGs plus a printable PDF; the generator
 
 ## Rudder pedals (MOZA MRP on the AB6)
 
-The MRP pedals plug into the AB6 base with the RJ11 cable, not USB. They don't show as their own device: rudder and the left / right toe brakes are three more axes on the AB6. So in every sim, bind them in the **AB6 column**, and nothing pedal-related goes on the MTQ.
+The MRP pedals plug into the AB6 base with the RJ11 cable, not USB. Windows then shows the AB6 as more than one device, all named **MOZA AB6 FFB Base**: one is the stick, another is the pedals (checked on your PC, Nov 28 2026). So in DCS and IL-2 you'll see two AB6 columns. Bind rudder and the toe brakes in the AB6 column that moves when you push the pedals, and nothing pedal-related goes on the MTQ. On your PC the stick is GUID `{356EC760-E4FC-11f1-8001-…}` and the pedals look like `{356F1580-E4FC-11f1-8002-…}`.
 
-**Find the axis names once:** MOZA's docs don't say which axis letters the base gives the pedals. In DCS, open Options > Controls > Axis Commands, double-click Rudder in the AB6 column and push a pedal: DCS fills in the axis it sees (for example `JOY_Z` or `JOY_SLIDER1`). Do the same for each toe brake. Windows `joy.cpl` (Game Controllers > AB6 > Properties) shows the same. If the rudder turns out to be **RZ**, the AB6 Hornet profile's "remove RZ from rudder" line would unbind it, so re-add it there. Tell Claude the three axis names and the profiles can include them.
+**Axis names:** a live read of the pedal device showed rudder on **Z or RZ** (centred) and the toe brakes on **RX / RY** (zero when released). Confirm in DCS: Options > Controls > Axis Commands, double-click Rudder in the pedal AB6 column and push a pedal, then the same for each toe brake. The AB6 Hornet profile's "remove RZ from rudder" only touches the stick device's file, so it doesn't affect the pedals.
 
 **Setup in MOZA Cockpit:** run the pedal calibration (push each pedal fully, release). Keep curves either in MOZA Cockpit or in the sim, not both. A small deadzone on the brakes stops them dragging.
 

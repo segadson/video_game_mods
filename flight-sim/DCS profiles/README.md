@@ -2,7 +2,7 @@
 
 DCS World control profiles (`.diff.lua`) and an IL-2 Great Battles layout for a MOZA AB6 stick (MHG grip) and a MOZA MTQ throttle, plus a PowerShell script that installs them.
 
-The MOZA MRP rudder pedals plug into the AB6 base, so DCS and IL-2 see the rudder and toe brakes as axes on the AB6 device. There is no separate pedal profile: pedal bindings go in the AB6 column (see "Rudder pedals" in `Flight Sim Bindings.md`).
+The MOZA MRP rudder pedals plug into the AB6 base, so DCS and IL-2 see the rudder and toe brakes as axes on the AB6 device. Windows lists the pedals as a second "MOZA AB6 FFB Base" device. There is no pedal profile yet: bind them in the pedal AB6 column (see "Rudder pedals" in `Flight Sim Bindings.md`). When DCS has files for both AB6 devices, the script installs the stick profile on the one whose files bind buttons, or on `-Ab6Guid <GUID>` if you pass it.
 
 ## What `DCS-Profiles.ps1` does
 
@@ -69,6 +69,7 @@ Then start DCS and check Options > Controls for that aircraft.
 | `-SavedGames "D:\Saved Games\DCS"` | Your Saved Games folder is somewhere unusual. Point it at the folder that holds `Config\`. |
 | `-ProfilesFolder "C:\path\to\DCS profiles"` | You run the script from somewhere other than this folder. |
 | `-Il2Install "D:\IL-2 Sturmovik Great Battles"` | The script can't find IL-2. Point it at the folder that holds `bin\` and `data\`. |
+| `-Ab6Guid 356EC760-E4FC-11f1-8001-444553540000` | DCS has two "MOZA AB6 FFB Base" devices (stick and pedals) and the script can't tell which is the stick. |
 | `-Il2StickId 3 -Il2ThrottleId 1` | The script can't tell which IL-2 device is the AB6 or the MTQ. Use the `joy` numbers it prints from `devices.txt`. |
 
 ### Where it looks automatically
@@ -97,7 +98,7 @@ Running it twice gives the same result, so it's safe to run again after changing
 3. Close IL-2 and run the script.
 4. In IL-2, open **Settings > Key mapping** and check the AB6 and MTQ rows. Bind the pedals here too if you haven't: they're on the AB6 device (Rudder, Left / Right wheel brake). Unbind the AB6 twist from Rudder if IL-2 put it there.
 
-The script prints the devices it found, for example `joy2  MOZA MTQ Throttle Panel`. It picks the device whose name contains `MTQ` for the throttle and the one containing `AB6` (or the only other `MOZA` device that isn't the throttle) for the stick. If it guesses wrong or finds none, run it again with `-Il2StickId` and `-Il2ThrottleId`.
+The script prints the devices it found, for example `joy2  MOZA MTQ Throttle Panel`. It picks the device whose name contains `MTQ` for the throttle and the one containing `AB6` (or the only other `MOZA` device that isn't the throttle) for the stick. If it guesses wrong or finds none, run it again with `-Il2StickId` and `-Il2ThrottleId`. Since the pedals also show as "MOZA AB6 FFB Base", once IL-2 lists both you'll need `-Il2StickId`.
 
 ### Check these in-game the first time
 
