@@ -12,7 +12,8 @@ DCS-Profiles.ps1  -  three jobs for your DCS and IL-2 bindings
      game's data\input\global.actions. It reads data\input\devices.txt to
      find the joystick numbers IL-2 gave your AB6 and MTQ, removes the old
      AB6 / MTQ bindings, adds the new ones and leaves keyboard, mouse and
-     pedal bindings alone. The old file is backed up first to
+     pedal axes alone (the MRP pedals plug into the AB6, so AB6 axis rows for
+     actions the layout doesn't set, like rudder and wheel brakes, are kept). The old file is backed up first to
      data\input-backups\.
 
 HOW TO RUN (DCS and IL-2 must be closed)
@@ -304,7 +305,10 @@ if ($IL2) { & {   # script block, so "return" below only ends this job
         $ourIds = @($a, $m)
         $removed = 0; $mixed = 0
 
-        # 1. drop every existing AB6 / MTQ binding (keyboard, mouse, pedals and other devices stay)
+        # 1. drop every existing AB6 / MTQ binding (keyboard, mouse and other devices stay).
+        #    The MRP pedals are chained into the AB6, so their rudder / wheel-brake axes are AB6
+        #    rows: keep AB6 axis rows for actions the layout file doesn't set.
+        $kept = 0
         for ($i = $lines.Count - 1; $i -ge 0; $i--) {
             if ($lines[$i] -notmatch $rowRx) { continue }
             $act = $Matches[1]; $cmd = $Matches[2]; $inv = $Matches[3]; $tail = $Matches[4]
@@ -313,6 +317,7 @@ if ($IL2) { & {   # script block, so "return" below only ends this job
             $mine = @($ids | Where-Object { $ourIds -contains $_ })
             if ($mine.Count -eq 0) { continue }
             if ($mine.Count -lt $ids.Count) { $mixed++; Write-Warning "  left alone (mixes AB6/MTQ with another device): $($lines[$i].Trim())"; continue }
+            if (-not $newRows.Contains($act) -and $cmd -match "^joy$($a)_axis_[a-z0-9]+$") { $kept++; Write-Host "  kept AB6 axis (pedals?): $act = $cmd"; continue }
             if ($tail -match '//') { $lines[$i] = Format-Il2Row $act '' $inv $tail }   # first row of an action carries its description: keep it, empty the binding
             else { $lines.RemoveAt($i) }
             $removed++
@@ -336,7 +341,7 @@ if ($IL2) { & {   # script block, so "return" below only ends this job
             Write-Warning "  Not in your $leaf, added at the end (check them in-game): $($missing -join ', ')"
         }
         [IO.File]::WriteAllText($actionsFile, ($lines -join $nl), $latin1)
-        Write-Host "  $leaf : removed $removed old AB6/MTQ rows, added $added rows from $($template.Name)" -ForegroundColor Green
+        Write-Host "  $leaf : removed $removed old AB6/MTQ rows, kept $kept AB6 axis rows, added $added rows from $($template.Name)" -ForegroundColor Green
     }
     Write-Host "`nDone. Start IL-2 and check Settings > Key mapping. To undo, copy the backup from data\input-backups back over data\input\global.actions." -ForegroundColor Cyan
 } }

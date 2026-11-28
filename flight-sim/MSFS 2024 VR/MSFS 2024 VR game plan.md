@@ -96,7 +96,7 @@ These start a notch below Pimax's RTX 4080 settings, so the first session loads 
 
 - Your MSFS 2024 key maps are in `MTQ key maps/MSFS 2024 …` (one per jet). Bind them in Settings > Controls Options, one profile per aircraft.
 - For the Cessna, bind at least: pitch/roll on the AB6, throttle on an MTQ lever, mixture on a second lever, flaps up/down, brakes, **Toggle VR mode** and **Reset VR view (recenter)**.
-- No rudder pedals: leave **Assisted rudder** on in the assistance settings.
+- Rudder pedals (MOZA MRP, plugged into the AB6 base): bind Rudder axis, Left brake axis and Right brake axis in the **AB6** profile, clear any twist-to-rudder binding, and turn **Assisted rudder** off. Details in `Flight Sim Bindings.md` > Rudder pedals.
 
 ## Part 4: Learning path (coming from DCS)
 
@@ -109,7 +109,7 @@ You already know stick-and-rudder and jets. The new skills here are civilian pro
 5. **Then the fun stuff:** the default F/A-18E Super Hornet in Free Flight, with your MTQ map. Do a carrier trap once the circuits feel easy.
 
 **Assistance settings while learning:**
-- **Keep on:** checklist assistance, taxi guidance, instrument labels, stall warning, landing-path guidance, and assisted rudder (until you have pedals).
+- **Keep on:** checklist assistance, taxi guidance, instrument labels, stall warning, landing-path guidance, (assisted rudder can go off, since you have pedals now).
 - **Turn off:** AI piloting, assisted takeoff, assisted landing (so you actually fly).
 - **Add later:** live weather, turbulence, crosswinds, failures.
 - Since Sim Update 6 you can also skip the walkaround in the assistance settings.
