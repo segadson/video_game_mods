@@ -12,7 +12,8 @@ DCS-Profiles.ps1  -  three jobs for your DCS and IL-2 bindings
      game's data\input\global.actions. It reads data\input\devices.txt to
      find the joystick numbers IL-2 gave your AB6 and MTQ, removes the old
      AB6 / MTQ bindings, adds the new ones and leaves keyboard, mouse and
-     pedal bindings alone. The old file is backed up first to
+     pedal axes alone (the MRP pedals plug into the AB6, so AB6 axis rows for
+     actions the layout doesn't set, like rudder and wheel brakes, are kept). The old file is backed up first to
      data\input-backups\.
 
 HOW TO RUN (DCS and IL-2 must be closed)
@@ -22,6 +23,9 @@ HOW TO RUN (DCS and IL-2 must be closed)
   - Only one job:      -Collect   or   -Import   or   -IL2
   - Custom DCS paths:  -DcsInstall "D:\DCS World"  -SavedGames "D:\Saved Games\DCS"
   - Custom IL-2 path:  -Il2Install "D:\IL-2 Sturmovik Great Battles"
+  - The MRP pedals plug into the AB6, so DCS can list two "MOZA AB6 FFB Base"
+    devices (stick and pedals). The script picks the one with buttons; to force it:
+                       -Ab6Guid 356EC760-E4FC-11f1-8001-444553540000
   - If the script can't tell which IL-2 device is which:
                        -Il2StickId 3  -Il2ThrottleId 1   (numbers from devices.txt)
 
@@ -41,6 +45,7 @@ param(
     [string]$Il2Install,
     [int]$Il2StickId = -1,
     [int]$Il2ThrottleId = -1,
+    [string]$Ab6Guid,
     [string]$ProfilesFolder = $PSScriptRoot
 )
 $ErrorActionPreference = 'Stop'
@@ -141,9 +146,9 @@ if ($Import) { & {   # script block, so "return" below only ends this job
         $inputRoot = Join-Path $sg 'Config\Input'
         Write-Host "Target: $inputRoot"
         # Device file names DCS has created anywhere (any aircraft), e.g. "MOZA AB6 Base {GUID}.diff.lua"
-        $known = Get-ChildItem $inputRoot -Recurse -Filter '*.diff.lua' -ErrorAction SilentlyContinue |
-                 Where-Object { $_.Directory.Name -eq 'joystick' -and $_.Name -match '\{[0-9A-Fa-f-]+\}\.diff\.lua$' } |
-                 Select-Object -ExpandProperty Name -Unique
+        $knownFiles = @(Get-ChildItem $inputRoot -Recurse -Filter '*.diff.lua' -ErrorAction SilentlyContinue |
+                 Where-Object { $_.Directory.Name -eq 'joystick' -and $_.Name -match '\{[0-9A-Fa-f-]+\}\.diff\.lua$' })
+        $known = $knownFiles | Select-Object -ExpandProperty Name -Unique
 
         # Source layout: <ProfilesFolder>\<aircraft folder as DCS names it>\*.diff.lua
         Get-ChildItem $ProfilesFolder -Directory | ForEach-Object {
@@ -157,7 +162,25 @@ if ($Import) { & {   # script block, so "return" below only ends this job
                     Write-Warning "  No $($rule.Pattern) device file in $inputRoot yet. Bind one $($rule.Pattern) button in DCS, press OK, quit DCS, then run this again."
                     return
                 }
-                if ($match.Count -gt 1) {
+                if ($match.Count -gt 1 -and $rule.Pattern -eq 'AB6') {
+                    # Stick and MRP pedals both show up as "MOZA AB6 FFB Base". Use -Ab6Guid if given,
+                    # else the device whose DCS files bind buttons (the pedals have only axes).
+                    if ($Ab6Guid) {
+                        $g = $Ab6Guid.Trim('{}')
+                        $match = @($match | Where-Object { $_ -like "*{$g}*" })
+                    } else {
+                        $withButtons = @($match | Where-Object {
+                            $n = $_
+                            @($knownFiles | Where-Object { $_.Name -eq $n -and (Select-String -LiteralPath $_.FullName -Pattern 'JOY_BTN' -Quiet) }).Count -gt 0 })
+                        if ($withButtons.Count -eq 1) { $match = $withButtons }
+                    }
+                    if ($match.Count -ne 1) {
+                        Write-Warning "  Can't tell which AB6 device is the stick (stick and pedals both show as AB6). Run again with -Ab6Guid <GUID of the stick> (see Config\Input\*\joystick). Skipped $aircraft\$($src.Name)."
+                        return
+                    }
+                    Write-Host "  AB6 stick device: $($match[0])"
+                }
+                elseif ($match.Count -gt 1) {
                     Write-Warning "  More than one $($rule.Pattern) device name found: $($match -join ', '). Using the first. Delete stale ones if this is wrong."
                 }
                 $destDir = Join-Path $inputRoot "$aircraft\joystick"
@@ -304,7 +327,10 @@ if ($IL2) { & {   # script block, so "return" below only ends this job
         $ourIds = @($a, $m)
         $removed = 0; $mixed = 0
 
-        # 1. drop every existing AB6 / MTQ binding (keyboard, mouse, pedals and other devices stay)
+        # 1. drop every existing AB6 / MTQ binding (keyboard, mouse and other devices stay).
+        #    The MRP pedals are chained into the AB6, so their rudder / wheel-brake axes are AB6
+        #    rows: keep AB6 axis rows for actions the layout file doesn't set.
+        $kept = 0
         for ($i = $lines.Count - 1; $i -ge 0; $i--) {
             if ($lines[$i] -notmatch $rowRx) { continue }
             $act = $Matches[1]; $cmd = $Matches[2]; $inv = $Matches[3]; $tail = $Matches[4]
@@ -313,6 +339,7 @@ if ($IL2) { & {   # script block, so "return" below only ends this job
             $mine = @($ids | Where-Object { $ourIds -contains $_ })
             if ($mine.Count -eq 0) { continue }
             if ($mine.Count -lt $ids.Count) { $mixed++; Write-Warning "  left alone (mixes AB6/MTQ with another device): $($lines[$i].Trim())"; continue }
+            if (-not $newRows.Contains($act) -and $cmd -match "^joy$($a)_axis_[a-z0-9]+$") { $kept++; Write-Host "  kept AB6 axis (pedals?): $act = $cmd"; continue }
             if ($tail -match '//') { $lines[$i] = Format-Il2Row $act '' $inv $tail }   # first row of an action carries its description: keep it, empty the binding
             else { $lines.RemoveAt($i) }
             $removed++
@@ -336,7 +363,7 @@ if ($IL2) { & {   # script block, so "return" below only ends this job
             Write-Warning "  Not in your $leaf, added at the end (check them in-game): $($missing -join ', ')"
         }
         [IO.File]::WriteAllText($actionsFile, ($lines -join $nl), $latin1)
-        Write-Host "  $leaf : removed $removed old AB6/MTQ rows, added $added rows from $($template.Name)" -ForegroundColor Green
+        Write-Host "  $leaf : removed $removed old AB6/MTQ rows, kept $kept AB6 axis rows, added $added rows from $($template.Name)" -ForegroundColor Green
     }
     Write-Host "`nDone. Start IL-2 and check Settings > Key mapping. To undo, copy the backup from data\input-backups back over data\input\global.actions." -ForegroundColor Cyan
 } }

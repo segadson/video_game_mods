@@ -2,6 +2,8 @@
 
 DCS World control profiles (`.diff.lua`) and an IL-2 Great Battles layout for a MOZA AB6 stick (MHG grip) and a MOZA MTQ throttle, plus a PowerShell script that installs them.
 
+The MOZA MRP rudder pedals plug into the AB6 base, so DCS and IL-2 see the rudder and toe brakes as axes on the AB6 device. Windows lists the pedals as a second "MOZA AB6 FFB Base" device. There is no pedal profile yet: bind them in the pedal AB6 column (see "Rudder pedals" in `Flight Sim Bindings.md`). When DCS has files for both AB6 devices, the script installs the stick profile on the one whose files bind buttons, or on `-Ab6Guid <GUID>` if you pass it.
+
 ## What `DCS-Profiles.ps1` does
 
 The script has three jobs. By default it runs all three.
@@ -20,8 +22,7 @@ DCS profiles/
 ├── README.md
 └── FA-18C_hornet/
     ├── MOZA AB6 + MHG (Hornet stick).diff.lua
-    ├── MOZA MTQ Throttle Panel {GUID}.diff.lua
-    └── T.16000M (Hornet stick).diff.lua      (ignored by the script)
+    └── MOZA MTQ Throttle Panel {GUID}.diff.lua
 └── IL-2/
     └── MOZA AB6 + MTQ (WWII fighters).actions
 ```
@@ -33,7 +34,7 @@ The script picks a device by matching text in the file name:
 | `AB6` | `*AB6*` |
 | `MTQ` | `*MTQ*` |
 
-Other files, such as the old T.16000M profile, are skipped. To add another device, add a line to `$DeviceRules` at the top of the script.
+Any other file is skipped. To add another device, add a line to `$DeviceRules` at the top of the script.
 
 To add a new aircraft, create a folder with its DCS input folder name and put the profiles in it. Common names are `FA-18C_hornet`, `F-16C_50` and `F-14B`. To check a name, look in `Saved Games\DCS\Config\Input\` after binding something in that jet.
 
@@ -68,6 +69,7 @@ Then start DCS and check Options > Controls for that aircraft.
 | `-SavedGames "D:\Saved Games\DCS"` | Your Saved Games folder is somewhere unusual. Point it at the folder that holds `Config\`. |
 | `-ProfilesFolder "C:\path\to\DCS profiles"` | You run the script from somewhere other than this folder. |
 | `-Il2Install "D:\IL-2 Sturmovik Great Battles"` | The script can't find IL-2. Point it at the folder that holds `bin\` and `data\`. |
+| `-Ab6Guid 356EC760-E4FC-11f1-8001-444553540000` | DCS has two "MOZA AB6 FFB Base" devices (stick and pedals) and the script can't tell which is the stick. |
 | `-Il2StickId 3 -Il2ThrottleId 1` | The script can't tell which IL-2 device is the AB6 or the MTQ. Use the `joy` numbers it prints from `devices.txt`. |
 
 ### Where it looks automatically
@@ -82,7 +84,7 @@ IL-2 doesn't use one file per device like DCS. All bindings for every device liv
 
 What the script changes:
 
-- Every existing row bound to the AB6 or the MTQ is removed. Keyboard, mouse, the MRP pedals and any other device keep their bindings.
+- Every existing row bound to the AB6 or the MTQ is removed, except AB6 axis rows for actions the layout file doesn't set. That keeps the pedal axes (rudder, left / right wheel brake) you bound by hand, since the pedals are part of the AB6. Keyboard, mouse and any other device keep their bindings.
 - The rows from `IL-2\*.actions` are added, with the real joystick numbers.
 - `devices.txt`, `current.map`, `current.responses` and per-aircraft presets in `data\input\custom\` are not touched.
 - The old `global.actions` is copied to `data\input-backups\global.actions.bak-<date>` first.
@@ -94,15 +96,16 @@ Running it twice gives the same result, so it's safe to run again after changing
 1. Plug in the AB6 and MTQ and start MOZA Cockpit. Set the AB6 mini-stick to hat (POV) mode and the MTQ Flaps lever to button mode, the same as for DCS.
 2. Start IL-2, open **Settings > Key mapping**, then quit. This makes the game list the devices in `devices.txt` and create `global.actions`.
 3. Close IL-2 and run the script.
-4. In IL-2, open **Settings > Key mapping** and check the AB6 and MTQ rows. Bind the MRP pedals here too if you haven't (Rudder, Left / Right wheel brake).
+4. In IL-2, open **Settings > Key mapping** and check the AB6 and MTQ rows. Bind the pedals here too if you haven't: they're on the AB6 device (Rudder, Left / Right wheel brake). Unbind the AB6 twist from Rudder if IL-2 put it there.
 
-The script prints the devices it found, for example `joy2  MOZA MTQ Throttle Panel`. It picks the device whose name contains `MTQ` for the throttle and the one containing `AB6` (or the only other `MOZA` device that isn't pedals) for the stick. If it guesses wrong or finds none, run it again with `-Il2StickId` and `-Il2ThrottleId`.
+The script prints the devices it found, for example `joy2  MOZA MTQ Throttle Panel`. It picks the device whose name contains `MTQ` for the throttle and the one containing `AB6` (or the only other `MOZA` device that isn't the throttle) for the stick. If it guesses wrong or finds none, run it again with `-Il2StickId` and `-Il2ThrottleId`. Since the pedals also show as "MOZA AB6 FFB Base", once IL-2 lists both you'll need `-Il2StickId`.
 
 ### Check these in-game the first time
 
 - **Throttle and prop pitch levers** are bound as `axis_w` (RX) and `axis_s` (RY), inverted like the DCS profile. If a lever doesn't move or moves backwards, rebind it in Key mapping (or flip **Invert**).
 - **Flaps:** lever position 40 is bound to flaps up and 36 to flaps down, and IL-2 moves the flaps while the button is held. If the flaps move only a little per lever move, MOZA is sending a short pulse. Raise **Signal Hold Time** in MOZA Cockpit, or use the lever in steps.
 - **Gunsight range (MTQ 11 / 12)**: if the direction is backwards, swap the two button numbers in that row.
+- **Pedals** still work after the script runs (rudder and both brakes in the AB6 rows).
 - **Trim hat**: the AB6 mini-stick must be in hat mode. If IL-2 doesn't see a POV, 22 / 23 still trim pitch.
 
 ### If IL-2 renumbers the devices

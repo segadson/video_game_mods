@@ -11,12 +11,12 @@ In VR the keyboard is out of reach, so every control you need in flight goes on 
 | Pimax Crystal Super | VR headset (eye tracking) |
 | Moza AB6 base + MHG grip | Stick (force feedback) |
 | Moza MTQ | Throttle quadrant: 4 levers, button panel, two grips |
-| Moza MRP | Rudder pedals + toe brakes |
+| Moza MRP | Rudder pedals + toe brakes, plugged into the AB6 base (no USB cable) |
 
 - **Duplicate axes:** DCS auto-assigns axes to every device. Clear duplicate pitch, roll and throttle bindings in each device column.
 - **Curves:** set them in Moza Cockpit or in DCS, not both.
 - **VR performance:** use the multithreaded DCS build with the Pimax OpenXR runtime and Quad Views foveated rendering.
-- **Pedals:** small deadzone on the toe-brake axes.
+- **Pedals:** the MRP is chained into the AB6 base, so Windows and the sims see rudder and toe brakes as extra axes on the AB6, not as a separate device. Bind them in the AB6 column. See [Rudder pedals](#rudder-pedals-moza-mrp-on-the-ab6) for each sim. Small deadzone on the toe-brake axes.
 - **Verify numbers:** press a control in Moza Cockpit to confirm its number lights up where this doc says.
 
 ## F/A-18C Hornet
@@ -169,56 +169,9 @@ Single engine, so only the left throttle (RX) is bound. Same panel positions as 
 | 27 / 28 | Landing-taxi light ON / OFF | Toggles 25-30 |
 | 29 / 30 | Landing gear UP / DOWN | Toggles 25-30 |
 
-## Thrustmaster T.16000M (retired, kept for reference)
-
-Replaced by the MOZA AB6 on Nov 20 2026 (see the AB6 section). The T.16000M has one hat, so the second and third stick hats of each jet move to base buttons. Base 5-10 are the left base cluster, 11-16 the right.
-
-### F/A-18C Hornet
-
-| T.16000M | Function |
-| --- | --- |
-| Trigger (1) | Gun / missile fire |
-| Button 2 | Weapon release (pickle) |
-| Button 3 | Undesignate / NWS |
-| Button 4 | Autopilot disengage (paddle) |
-| Hat | Sensor Control Switch (SCS) |
-| Base 5 / 6 / 7 / 8 | Select AIM-7 / AIM-9 / AIM-120 / Gun |
-| Base 11-14 | Trim (takeoff only, the FCS auto-trims) |
-
-### F-16C Viper
-
-| T.16000M | Function |
-| --- | --- |
-| Trigger (1) | Gun |
-| Button 2 | Weapon release (pickle) |
-| Button 3 | NWS / A/R disconnect / missile step |
-| Button 4 | CMS forward (dispense program) |
-| Hat | TMS up / down / left / right |
-| Base 5 / 6 / 7 | CMS aft (consent) / left / right |
-| Base 8 | Autopilot disconnect (paddle) |
-| Base 11-14 | Trim |
-
-### F-14B Tomcat (pilot seat)
-
-| T.16000M | Function |
-| --- | --- |
-| Trigger (1) | Gun / fire |
-| Button 2 | Bomb / weapon release |
-| Button 3 | DLC engage |
-| Button 4 | AP reference / NWS |
-| Hat | Trim |
-| Base 5 / 6 / 7 / 8 | Weapon select SP / PH / SW / GUN |
-| Base 9 | AP emergency disengage (paddle) |
-
-If you fly with pedals, unbind the T.16000M twist axis from rudder in each aircraft.
-
-**F6 / F8 from the stick (all jets):** base buttons **15 = F6** and **16 = F8**. DCS can't bind keyboard keys to a joystick button, so make two VoiceAttack commands: New Command → no spoken phrase needed, tick "When this joystick button is pressed" and pick the T.16000M button → action "Press a key" → F6 (or F8). VoiceAttack must be running while you fly.
-
-Stick pictures: `MTQ key maps/… T16000M stick map.png`. Hornet stick profile: `DCS profiles/FA-18C_hornet/T.16000M (Hornet stick).diff.lua`.
-
 Key map pictures: `MTQ key maps/` (one PNG per jet, plus a printable PDF).
 
-## MOZA AB6 base + MHG grip (stick, replaces the T.16000M)
+## MOZA AB6 base + MHG grip (stick)
 
 Numbers are the MOZA Cockpit button numbers (checked from your MOZA Cockpit screenshots, Nov 20 2026). The MHG is an F-16-style grip.
 
@@ -226,6 +179,8 @@ Numbers are the MOZA Cockpit button numbers (checked from your MOZA Cockpit scre
 **Base:** 49-52 left column top to bottom, 53-56 right column. Slider 57-59 and Dial 60-62 when set to button mode.
 
 **Setup:** in MOZA Cockpit set the mini-stick to hat (POV) mode, which becomes the trim hat. If it won't, 22 / 23 still trim pitch. Unbind (or screw-lock) the twist axis, since the MRP pedals do rudder.
+
+**Pedals on this base:** the MRP pedals plug into the AB6, so their rudder and toe-brake axes show up in the AB6 column. See [Rudder pedals](#rudder-pedals-moza-mrp-on-the-ab6).
 
 | AB6 / MHG # | F/A-18C | F-16C | F-14B (pilot) |
 | --- | --- | --- | --- |
@@ -246,9 +201,9 @@ Numbers are the MOZA Cockpit button numbers (checked from your MOZA Cockpit scre
 | 51-56, sliders | Spare | Spare | Spare |
 | RZ twist | Unbound | Unbound | Unbound |
 
-**F6 / F8:** same VoiceAttack setup as before (see the T.16000M section), but pick AB6 buttons 49 and 50.
+**F6 / F8 from the stick (all jets):** AB6 buttons **49 = F6** and **50 = F8**. DCS can't bind keyboard keys to a joystick button, so make two VoiceAttack commands: New Command → no spoken phrase needed, tick "When this joystick button is pressed" and pick the AB6 button → action "Press a key" → F6 (or F8). VoiceAttack must be running while you fly.
 
-Stick pictures: `AB6 stick maps/` (one PNG per jet, plus a printable PDF). Hornet stick profile: `DCS profiles/FA-18C_hornet/MOZA AB6 + MHG (Hornet stick).diff.lua` (load it on the AB6 column; it also removes the twist from rudder). F-16 and F-14 profiles need their `joystick\default.lua` command lists, so bind those by hand from the maps for now.
+Stick pictures: `AB6 stick maps/` (one PNG per jet, plus a printable PDF). Hornet stick profile: `DCS profiles/FA-18C_hornet/MOZA AB6 + MHG (Hornet stick).diff.lua` (load it on the AB6 column; it also removes the twist (RZ) from rudder, so check the pedals don't use RZ, see [Rudder pedals](#rudder-pedals-moza-mrp-on-the-ab6)). F-16 and F-14 profiles need their `joystick\default.lua` command lists, so bind those by hand from the maps for now.
 
 **Import script:** `DCS profiles/DCS-Profiles.ps1` (Windows PowerShell, DCS closed). It zips the F-16C / F-14B / F/A-18C `default.lua` files to your Desktop for upload, then copies every AB6 / MTQ `.diff.lua` from the `DCS profiles\<aircraft>\` folders into `Saved Games\DCS\Config\Input\<aircraft>\joystick`, renamed to your device's name + GUID, backing up anything it replaces. Bind one AB6 button in DCS first so the device file exists.
 
@@ -401,17 +356,20 @@ MSFS has no weapons, radar or countermeasures, so these maps put flying, carrier
 | 27 / 28 | Landing lights ON / OFF | Toggles 25-30 |
 | 29 / 30 | Landing gear UP / DOWN | Toggles 25-30 |
 
-### T.16000M in MSFS (all three jets)
+### AB6 stick in MSFS (all three jets)
 
-| T.16000M | Function |
+| AB6 / MHG # | Function |
 | --- | --- |
-| Trigger (1) | Autopilot disconnect |
-| Button 2 | Brakes (hold) |
-| Button 3 | Toggle smoke |
-| Button 4 | Toggle VR mode |
-| Hat | Elevator trim up / down, aileron trim left / right |
-| Base 5 / 6 | Rudder trim left / right |
-| Base 7 | Engine autostart (Ctrl+E) |
+| X / Y | Ailerons / elevator axis |
+| 6 (full pull) | Autopilot disconnect |
+| 2 | Toggle smoke |
+| 4 | Toggle VR mode |
+| 3 (paddle) | Brakes (hold), backup for the toe brakes |
+| Mini-stick (hat mode) | Elevator trim up / down, aileron trim left / right |
+| 22 / 23 | Elevator trim down / up (backup) |
+| 49 / 50 | Rudder trim left / right |
+| 51 | Engine autostart (Ctrl+E) |
+| RZ twist | Unbound (pedals do rudder) |
 
 Key map pictures: `MTQ key maps/MSFS 2024 …` (one PNG per jet, plus a printable PDF).
 
@@ -495,6 +453,55 @@ One general layout for the common WWII fighters (engine, prop pitch, mixture, ra
 
 Pictures: `IL-2 key maps/` (MTQ and AB6 PNGs plus a printable PDF; the generator script is in `source/`).
 
+## Rudder pedals (MOZA MRP on the AB6)
+
+The MRP pedals plug into the AB6 base with the RJ11 cable, not USB. Windows then shows the AB6 as more than one device, all named **MOZA AB6 FFB Base**: one is the stick, another is the pedals (checked on your PC, Nov 28 2026). So in DCS and IL-2 you'll see two AB6 columns. Bind rudder and the toe brakes in the AB6 column that moves when you push the pedals, and nothing pedal-related goes on the MTQ. On your PC the stick is GUID `{356EC760-E4FC-11f1-8001-…}` and the pedals look like `{356F1580-E4FC-11f1-8002-…}`.
+
+**Axis names:** a live read of the pedal device showed rudder on **Z or RZ** (centred) and the toe brakes on **RX / RY** (zero when released). Confirm in DCS: Options > Controls > Axis Commands, double-click Rudder in the pedal AB6 column and push a pedal, then the same for each toe brake. The AB6 Hornet profile's "remove RZ from rudder" only touches the stick device's file, so it doesn't affect the pedals.
+
+**Setup in MOZA Cockpit:** run the pedal calibration (push each pedal fully, release). Keep curves either in MOZA Cockpit or in the sim, not both. A small deadzone on the brakes stops them dragging.
+
+**Remove duplicates:** unbind the AB6 twist (RZ) from rudder in every aircraft, unless it is the pedals' axis. In DCS also check that no MTQ axis is bound to rudder or wheel brakes.
+
+### DCS (F/A-18C, F-14B, F-16C)
+
+| Pedal axis (AB6 column) | F/A-18C | F-14B (pilot) | F-16C |
+| --- | --- | --- | --- |
+| Rudder | Rudder | Rudder | Rudder |
+| Left toe brake | Wheel Brake Left | Wheel Brake Left | Wheel Brake Left |
+| Right toe brake | Wheel Brake Right | Wheel Brake Right | Wheel Brake Right |
+
+- **Names:** these are the DCS axis names; a module may word them slightly differently, so type "brake" in the Controls search box if one isn't there.
+- **Brakes inverted?** If the jet sits with brakes on until you press the pedals, tick Invert in Axis Tune for each brake axis.
+- **Nose-wheel steering:** stays on the stick (Hornet and Tomcat AB6 4, Viper AB6 4). With NWS on, the rudder pedals steer on the ground.
+- **Parking brake** stays on MTQ 7 (Hornet, Tomcat) and MTQ 4 (Viper).
+- **Curves:** a little rudder curvature (around 10-15) helps fine corrections on the carrier and in formation.
+
+### IL-2 Great Battles
+
+| Pedal axis (AB6) | IL-2 Key mapping (Aircraft controls) |
+| --- | --- |
+| Rudder | Rudder |
+| Left toe brake | Left wheel brake |
+| Right toe brake | Right wheel brake |
+
+- Bind these in Settings > Key mapping yourself, once. `DCS-Profiles.ps1 -IL2` keeps any axis you bound on the AB6 that the layout file doesn't use, so running it again won't wipe the pedals.
+- With toe brakes bound, AB6 3 (paddle, wheel brakes hold) is a backup for planes with a hand brake lever. IL-2 applies differential braking from the pedals in planes with toe brakes.
+- AB6 mini-stick left / right still trims the rudder.
+
+### MSFS 2024
+
+| Pedal axis (AB6) | MSFS 2024 Controls Options |
+| --- | --- |
+| Rudder | Rudder axis |
+| Left toe brake | Left brake axis (0 to 100%) |
+| Right toe brake | Right brake axis (0 to 100%) |
+
+- Bind them in the AB6 profile for each aircraft (or once in a shared AB6 profile). Use the "0 to 100%" brake versions so a released pedal means no brake.
+- Turn **Assisted rudder** (Assistance > Piloting) off now that you have pedals. Also turn off Auto-rudder if your MSFS version shows it.
+- MSFS may auto-bind the AB6 twist to rudder. Clear that.
+- Rudder trim stays on AB6 49 / 50, and brakes (hold) on AB6 3 as a backup.
+
 ## Carrier comms (DCS)
 
 The carrier radio menu is three or more key presses deep, and the F-key numbers shift with which ships are nearest, so it is hard to fly by muscle memory. The easiest fix is to talk to the boat by voice.
@@ -538,7 +545,7 @@ DCS stores bindings per device as a `.diff.lua` file. Claude can generate one pe
 | F-14 | Pilot folder under `Mods\aircraft\F14\Input\` (not RIO) | The F-14 folder's `joystick\` device file |
 
 1. In DCS, bind any one MTQ button for that aircraft and press OK. This creates the device file.
-2. Send Claude both files. Do the same for the stick and pedals if you want those built too.
+2. Send Claude both files. Do the same for the AB6 stick if you want that built too (the pedals are part of the AB6 file).
 3. To load the result: Options → Controls → pick the aircraft → click the device column header → Load profile.
 
 - [x] Hornet MTQ profile built: `DCS profiles/FA-18C_hornet/` (bind by hand: 3 wing fold, 5 APU, 7 parking brake, 10 catapult launch, 57-59 VR / pause)
