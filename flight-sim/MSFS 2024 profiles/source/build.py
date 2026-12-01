@@ -167,9 +167,24 @@ f16 = mtq_common + [
     (A, "KEY_STROBES_TOGGLE", btn(52)),
 ]
 
+# Single-engine prop trainer (career / flight-training missions: C172 etc.)
+trainer = [b for b in mtq_common if b[1] != "KEY_TOGGLE_STARTER1"] + [
+    (A, "KEY_THROTTLE_AXIS_SET_EX1", axis("rX")),
+    (A, "KEY_AXIS_MIXTURE_SET", axis("rY")),
+    (A, "KEY_FLAPS_UP", btn(40)),
+    (A, "KEY_FLAPS_1", btn(39)),
+    (A, "KEY_FLAPS_2", btn(38)),
+    (A, "KEY_FLAPS_DOWN", btn(37)),
+    (A, "KEY_FLAPS_DOWN", btn(36)),
+    (A, "KEY_MAGNETO_START", btn(23)),
+    (A, "KEY_MAGNETO_BOTH", btn(24)),
+    (A, "KEY_STROBES_TOGGLE", btn(52)),
+]
+
 build("mtq_airplanes.xml", "MTQ - Airplanes - F-18 Super Hornet.xml", "MTQ F-18 Super Hornet", f18)
 build("mtq_airplanes.xml", "MTQ - Airplanes - F-16 Viper.xml", "MTQ F-16 Viper", f16)
 build("mtq_airplanes.xml", "MTQ - Airplanes - F-14 Tomcat.xml", "MTQ F-14 Tomcat", f14)
+build("mtq_airplanes.xml", "MTQ - Airplanes - Trainer (single prop).xml", "MTQ Trainer (single prop)", trainer)
 
 # ---------------- MTQ, General slot (same for all jets) ----------------
 mtq_general = [
