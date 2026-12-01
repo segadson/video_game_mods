@@ -12,11 +12,12 @@ In MSFS: **Settings > Controls**, pick the device at the top, choose the slot (*
 | `MTQ - Airplanes - F-18 Super Hornet.xml` | MOZA MTQ Throttle Panel | Airplanes |
 | `MTQ - Airplanes - F-16 Viper.xml` | MOZA MTQ Throttle Panel | Airplanes |
 | `MTQ - Airplanes - F-14 Tomcat.xml` | MOZA MTQ Throttle Panel | Airplanes |
+| `MTQ - Airplanes - Trainer (single prop).xml` | MOZA MTQ Throttle Panel | Airplanes |
 | `AB6 - General - all jets.xml` | MOZA AB6 FFB Base | General |
 | `AB6 - Airplanes - all jets.xml` | MOZA AB6 FFB Base | Airplanes |
 | `MRP pedals - Airplanes - all jets.xml` | MOZA MRP Rudder Pedals | Airplanes |
 
-Import all three MTQ Airplanes files, then pick the one for the jet you're flying from the profile list before a flight (MTQ F-18 Super Hornet / MTQ F-16 Viper / MTQ F-14 Tomcat). Stick, pedals and the General slots are the same for every jet.
+Import all four MTQ Airplanes files, then pick the one for the plane you're flying from the profile list before a flight (MTQ F-18 Super Hornet / MTQ F-16 Viper / MTQ F-14 Tomcat / MTQ Trainer). Use **MTQ Trainer** for the career and flight-training missions (Cessna 172 and other single-engine props). Stick, pedals and the General slots are the same for every plane.
 
 ## After importing, check these once
 
@@ -36,6 +37,7 @@ Import all three MTQ Airplanes files, then pick the one for the jet you're flyin
 
 - **F-18:** RX / RY throttle 1 / 2, 40 flaps up, 38 flaps 1, 36 flaps down, 3 wing fold, 5 APU, 9 launch bar, 24 starter 2, 52 strobes, 65 autothrottle.
 - **F-14:** same as F-18 without flaps 1, wing fold, APU and strobes. 52 / 53 / 54 are left for the add-on's wing sweep. Note that the General profile puts cockpit view next / previous on 53 / 54, so clear those in the General slot if you bind wing sweep there.
+- **Trainer (single prop):** RX throttle, RY mixture, flap lever 40 up / 39 flaps 1 / 38 flaps 2 / 37 and 36 full, 3-way switch 23 = magnetos START (crank), 24 = magnetos BOTH (run), 52 strobes. Starter-1 on 23 is replaced by the magnetos.
 - **F-16:** RX single throttle, 52 strobes. No flaps, launch bar, APU or autothrottle.
 
 **MTQ (General):** 62 reset cockpit view, 57 VR recenter, 55 ATC window, 53 / 54 cockpit view next / previous, 61 active pause, 60 pause, 59 / 58 zoom in / out, 6 canopy (toggle aircraft doors), 17 / 18 / 19 cockpit / external / drone camera.
